@@ -1,5 +1,5 @@
-async function handleSignup(event) {
-  event.preventDefault(); // Prevents page reload
+async function handleSignUp(event) {
+  event.preventDefault(); 
 
   const signupDetails = {
     name: event.target.name.value,
