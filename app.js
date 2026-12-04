@@ -11,9 +11,14 @@ app.use(express.static('public'));
 
 app.use('/user', userRouter);
 
+app.get('/login', (req,res) => {
+    res.sendFile(path.join(__dirname, "view", 'login.html'));
+});
+
 app.get('/', (req,res) => {
     res.sendFile(path.join(__dirname, "view", 'signup.html'));
 });
+
 
 db.sync().then(() =>{
     app.listen(3000, () => {

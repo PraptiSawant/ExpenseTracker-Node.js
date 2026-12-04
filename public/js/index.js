@@ -12,10 +12,47 @@ async function handleSignUp(event) {
     
     if (response.status === 201) {
       alert('Signup successful!');
-      window.location.href = 'login.html';
+      window.location.href = '/login';
     }
   } catch (err) {
     console.error(err);
     alert(err.response?.data?.message || 'Something went wrong during signup.');
+  }
+}
+
+
+async function handleLogin(event) {
+  event.preventDefault();
+
+  const messageEl = document.getElementById('message');
+  messageEl.textContent = '';
+
+  const loginDetails = {
+    email: event.target.email.value,
+    password: event.target.password.value
+  };
+
+  console.log(loginDetails);
+
+  try {
+    const response = await axios.post('http://localhost:3000/user/login', loginDetails);
+
+    if (response.status === 200) {
+      messageEl.style.color = 'green';
+      messageEl.textContent = response.data.message;
+
+      setTimeout(() => {
+        window.location.href = '../Expense/expense.html'; // Update to your main dashboard path
+      }, 1000);
+    }
+  } catch (err) {
+    messageEl.style.color = 'red';
+
+    if (err.response && (err.response.status === 401 || err.response.status === 404)) {
+      messageEl.textContent = err.response.data.message;
+    } else {
+      console.error(err);
+      messageEl.textContent = 'Something went wrong. Please try again.';
+    }
   }
 }
