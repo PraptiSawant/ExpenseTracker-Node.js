@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Appointment</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="/js/expense.js"></script>
+    <link rel="stylesheet" href="/css/expense.css">
+</head>
+
+<body>
+    <header class="app-bar">Day-to-Day Expenses</header>
+    <main class="main-wrapper">
+        <!-- Top Single-Line Expense Form -->
+        <section class="form-card">
+            <form id="expense-form" onsubmit="handleSubmitForm(event)">
+                <div class="input-field">
+                    <label for="amt">Amount</label>
+                    <input type="number" name="expAmt" id="amt" placeholder="0.00" required>
+                </div>
+
+                <div class="input-field desc-field">
+                    <label for="desc">Description</label>
+                    <input type="text" name="description" id="desc" placeholder="e.g. Milk, Travel" required>
+                </div>
+
+                <div class="input-field">
+                    <label for="category">Category</label>
+                    <select name="category" id="category">
+                        <option value="Food">Food</option>
+                        <option value="Fuel">Fuel</option>
+                        <option value="Electricity">Electricity</option>
+                        <option value="Movie">Movie</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="submit-btn">Add Expense</button>
+            </form>
+        </section>
+
+        <section class="expense-sheet">
+
+            <!-- Light Grey Section Bar ("Total Expense") -->
+            <div class="section-header">
+                <span>Total Expense</span>
+                <span id="section-total">₹0.00</span>
+            </div>
+
+            <!-- Expense List Rows -->
+            <ul id="expense-list"></ul>
+        </section>
+    </main>
+</body>
+</html>

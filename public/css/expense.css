@@ -1,0 +1,187 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+  background-color: #f0f2f5;
+  color: #263238;
+  min-height: 100vh;
+}
+
+/* Top App Bar (Teal) */
+.app-bar {
+  width: 100%;
+  background-color: #26a69a;
+  color: #ffffff;
+  padding: 15px 24px;
+  font-size: 1.2rem;
+  font-weight: 500;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+}
+
+.main-wrapper {
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+/* Single-Line Top Form Card */
+.form-card {
+  background-color: #ffffff;
+  padding: 16px 20px;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  margin-bottom: 20px;
+}
+
+#expense-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.input-field {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 130px;
+}
+
+.desc-field {
+  flex: 2;
+  min-width: 200px;
+}
+
+label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #546e7a;
+  margin-bottom: 4px;
+}
+
+input,
+select {
+  height: 38px;
+  padding: 0 10px;
+  border: 1.5px solid #cfd8dc;
+  border-radius: 5px;
+  font-size: 0.92rem;
+  background-color: #fafafa;
+  color: #263238;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #00796b;
+  background-color: #ffffff;
+}
+
+#submit-btn {
+  height: 38px;
+  padding: 0 20px;
+  background-color: #00796b;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+#submit-btn:hover {
+  background-color: #00695c;
+}
+
+/* Bottom Expense Sheet matching Day-to-Day Expenses */
+.expense-sheet {
+  background-color: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+/* Dark Teal Date & Total Header Bar */
+.sheet-top-bar {
+  background-color: #3b6e6c;
+  color: #ffffff;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Grey Section Subheader ("Total Expense") */
+.section-header {
+  background-color: #eeeeee;
+  color: #455a64;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+/* Expense List Rows */
+#expense-list {
+  list-style: none;
+}
+
+#expense-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 0.95rem;
+}
+
+#expense-list li:last-child {
+  border-bottom: none;
+}
+
+.item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.category-badge {
+  background-color: #e0f2f1;
+  color: #00695c;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.item-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.item-amount {
+  font-weight: 500;
+  color: #263238;
+}
+
+.delete-btn {
+  background: none;
+  border: 1px solid #ef9a9a;
+  color: #c62828;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.delete-btn:hover {
+  background-color: #ffebee;
+}

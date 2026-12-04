@@ -42,7 +42,7 @@ async function handleLogin(event) {
       messageEl.textContent = response.data.message;
 
       setTimeout(() => {
-        window.location.href = '../Expense/expense.html'; // Update to your main dashboard path
+        window.location.href = '../Expense'; 
       }, 1000);
     }
   } catch (err) {

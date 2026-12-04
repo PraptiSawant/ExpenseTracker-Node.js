@@ -2,7 +2,7 @@ const express = require('express');
 const db = require('./utils/db-connection');
 const path = require('path');
 const userRouter = require('./routes/user');
-const userTable = require('./models/user');
+require('./models');
 
 const app = express();
 
@@ -10,6 +10,10 @@ app.use(express.json());
 app.use(express.static('public'));
 
 app.use('/user', userRouter);
+
+app.get('/Expense', (req, res) => {
+  res.sendFile(path.join(__dirname, 'view', 'expenseForm.html'));
+});
 
 app.get('/login', (req,res) => {
     res.sendFile(path.join(__dirname, "view", 'login.html'));
@@ -20,7 +24,7 @@ app.get('/', (req,res) => {
 });
 
 
-db.sync().then(() =>{
+db.sync({alter:true}).then(() =>{
     app.listen(3000, () => {
     console.log('Server is running on http://localhost:3000');
 });
