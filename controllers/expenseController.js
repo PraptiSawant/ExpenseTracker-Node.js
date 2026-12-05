@@ -15,7 +15,7 @@ const getExpenses = async (req,res) =>{
     try{
         const expList = await expense.findAll({
             where:{
-                id:req.user.id
+                userId:req.user.id
             }
         });
 
@@ -32,7 +32,8 @@ const deleteExpense = async (req,res) =>{
         
         const deletedCount = await expense.destroy({
             where: {
-                id: req.params.id
+                id: req.params.id,
+                userId: req.user.id
             }
         });
         if (deletedCount === 0) {
@@ -47,9 +48,6 @@ const deleteExpense = async (req,res) =>{
 
 const editExpense = async (req,res) =>{
     try{
-        console.log("Reach controller");
-        console.log("ID:", req.params.id);
-        console.log("Body:", req.body);
         const { amount, description, category} = req.body;
         const editCount = await expense.update(
             {
@@ -59,7 +57,8 @@ const editExpense = async (req,res) =>{
             },
             {
             where: {
-                id: req.params.id
+                id: req.params.id,
+                userId: req.user.id
             }
         });
         if (editCount === 0) {

@@ -5,6 +5,27 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
+function updateTotalExpense() {
+  const listItems = document.querySelectorAll('ul li');
+  let total = 0;
+
+  listItems.forEach((li) => {
+    total += Number(li.dataset.amount || 0);
+  });
+
+  const formattedTotal = total.toLocaleString('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 2
+  });
+
+  const totalEl = document.getElementById('section-total'); 
+  if (totalEl) {
+    totalEl.textContent = formattedTotal;
+  }
+}
+
+
 function handleSubmitForm(e) {
     e.preventDefault();
     const amount = document.getElementById('amt').value;
@@ -24,7 +45,7 @@ function handleSubmitForm(e) {
 
         const token = localStorage.getItem('token');
 
-        axios.post('http://localhost:3000/expenses', expense, {headers : {'Authorization' : token}}).then((res) => {
+        axios.post('http://localhost:3000/expenses', expense, { headers: { 'Authorization': token } }).then((res) => {
             console.log("Value Returned:" + res.data.newExpense);
             displayExpense(res.data.newExpense);
         })
@@ -41,13 +62,26 @@ function displayExpense(expense) {
 
     const li = document.createElement('li');
     li.id = expense.id;
+    li.dataset.amount = expense.amount; 
 
     const formattedAmount = Number(expense.amount).toLocaleString('en-IN', {
         style: 'currency',
         currency: 'INR',
         maximumFractionDigits: 2
     });
-    li.innerHTML = `${formattedAmount} - ${expense.desc} - ${expense.category} <button class="delete-btn">Delete Expense</button> <button class="edit-btn">Edit Expense</button>`;
+
+    li.innerHTML = `
+  <div class="expense-info">
+    <span class="expense-amount">${formattedAmount}</span>
+    <span class="expense-desc">${expense.desc}</span>
+    <span class="category-badge">${expense.category}</span>
+  </div>
+  <div class="btn-group">
+    <button class="edit-btn">Edit</button>
+    <button class="delete-btn">Delete</button>
+  </div>
+`;
+
 
     const del = li.querySelector('.delete-btn');
 
@@ -55,6 +89,7 @@ function displayExpense(expense) {
         deleteExpense(li, element);
     });
     ul.append(li);
+    updateTotalExpense();
 }
 
 function displayExpenses() {
@@ -72,6 +107,7 @@ function displayExpenses() {
         users.forEach(element => {
             const li = document.createElement('li');
             li.id = element.id;
+            li.dataset.amount = element.amount; 
 
             const formattedAmount = Number(element.amount).toLocaleString('en-IN', {
                 style: 'currency',
@@ -79,7 +115,18 @@ function displayExpenses() {
                 maximumFractionDigits: 2
             });
 
-            li.innerHTML = `${formattedAmount} - ${element.desc} - ${element.category} <button class="delete-btn">Delete Expense</button> <button class="edit-btn">Edit Expense</button>`;
+            li.innerHTML = `
+  <div class="expense-info">
+    <span class="expense-amount">${formattedAmount}</span>
+    <span class="expense-desc">${element.desc}</span>
+    <span class="category-badge">${element.category}</span>
+  </div>
+  <div class="btn-group">
+    <button class="edit-btn">Edit</button>
+    <button class="delete-btn">Delete</button>
+  </div>
+`;
+
 
             const del = li.querySelector('.delete-btn');
 
@@ -94,6 +141,8 @@ function displayExpenses() {
             });
 
             ul.append(li);
+            updateTotalExpense();
+
         });
     })
         .catch((err) => {
@@ -102,10 +151,18 @@ function displayExpenses() {
 }
 
 function deleteExpense(li, expense) {
-    axios.delete(`http://localhost:3000/expenses/${expense.id}`).then((res) => {
+
+    const token = localStorage.getItem('token');
+
+    axios.delete(`http://localhost:3000/expenses/${expense.id}`, {
+        headers: {
+            'Authorization': token
+        }
+    }).then((res) => {
         if (res.status === 200 || res.status === 204) {
             console.log('User deleted:', res.data);
             li.remove();
+            updateTotalExpense();
         }
     })
         .catch((err) => {
@@ -125,18 +182,25 @@ function editExpense(expense) {
 
 
 function updateExpense(id, updatedExpenseObj) {
-    axios.put(`http://localhost:3000/expenses/${id}`, updatedExpenseObj).then((res) => {
+    const token = localStorage.getItem('token');
+
+    axios.put(`http://localhost:3000/expenses/${id}`, updatedExpenseObj, {
+        headers: {
+            'Authorization': token
+        }
+    }).then((res) => {
         if (res.status === 200 || res.status === 204) {
             const li = document.getElementById(id);
-
 
             const formattedAmount = Number(updatedExpenseObj.amount).toLocaleString('en-IN', {
                 style: 'currency',
                 currency: 'INR',
                 maximumFractionDigits: 2
             });
+            li.dataset.amount = updatedExpenseObj.amount; 
             li.firstChild.textContent = `${formattedAmount} ${updatedExpenseObj.description} ${updatedExpenseObj.category}`;
             sessionStorage.removeItem('editingExpenseId');
+            updateTotalExpense();
         }
     })
         .catch((err) => {

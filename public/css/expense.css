@@ -139,49 +139,78 @@ select:focus {
   align-items: center;
   padding: 12px 20px;
   border-bottom: 1px solid #f0f0f0;
-  font-size: 0.95rem;
+  background-color: #ffffff;
 }
 
 #expense-list li:last-child {
   border-bottom: none;
 }
 
-.item-left {
+#expense-list li:hover {
+  background-color: #f9fbfb;
+}
+
+.expense-info {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  font-size: 0.95rem;
+}
+
+.expense-amount {
+  font-weight: 600;
+  color: #263238;
+}
+
+.expense-desc {
+  color: #455a64;
 }
 
 .category-badge {
   background-color: #e0f2f1;
-  color: #00695c;
-  padding: 3px 8px;
-  border-radius: 4px;
+  color: #00796b;
+  padding: 3px 10px;
+  border-radius: 12px;
   font-size: 0.78rem;
   font-weight: 600;
+  text-transform: capitalize;
 }
 
-.item-right {
+/* Right side button group */
+.btn-group {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
 }
 
-.item-amount {
-  font-weight: 500;
-  color: #263238;
+.edit-btn,
+.delete-btn {
+  padding: 6px 14px;
+  border-radius: 5px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.edit-btn {
+  background-color: #e0f2f1;
+  color: #00796b;
+  border: 1px solid #80cbc4;
+}
+
+.edit-btn:hover {
+  background-color: #00796b;
+  color: #ffffff;
 }
 
 .delete-btn {
-  background: none;
-  border: 1px solid #ef9a9a;
+  background-color: #ffebee;
   color: #c62828;
-  padding: 3px 8px;
-  border-radius: 4px;
-  font-size: 0.78rem;
-  cursor: pointer;
+  border: 1px solid #ef9a9a;
 }
 
 .delete-btn:hover {
-  background-color: #ffebee;
+  background-color: #c62828;
+  color: #ffffff;
 }
