@@ -24,6 +24,10 @@ const User = sequelize.define('user', {
   ispremiumuser: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
+  },
+  totalExpense :{
+    type: DataTypes.FLOAT,
+    defaultValue : 0
   }
 });
 

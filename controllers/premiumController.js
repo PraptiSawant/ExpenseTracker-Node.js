@@ -8,16 +8,9 @@ const showLeaderBoard = async (req, res) => {
       attributes: [
         'id',
         'name',
-        [sequelize.fn('COALESCE', sequelize.fn('SUM', sequelize.col('expenses.amount')), 0), 'total_cost']
+        ['totalExpense', 'total_cost']
       ],
-      include: [
-        {
-          model: Expense,
-          attributes: [] 
-        }
-      ],
-      group: ['user.id'],
-      order: [[sequelize.literal('total_cost'), 'DESC']]
+      order: [[sequelize.literal('totalExpense'), 'DESC']]
     });
 
     res.status(200).json(leaderboardOfUsers);

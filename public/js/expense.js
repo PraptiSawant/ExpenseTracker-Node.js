@@ -118,6 +118,13 @@ function displayExpense(expense) {
     del.addEventListener("click", () => {
         deleteExpense(li, element);
     });
+
+
+    const edit = li.querySelector('.edit-btn');
+
+    edit.addEventListener("click", () => {
+        editExpense(element);
+    });
     ul.append(li);
     updateTotalExpense();
 }
