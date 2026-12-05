@@ -1,8 +1,10 @@
+require('dotenv').config(); 
 const express = require('express');
 const db = require('./utils/db-connection');
 const path = require('path');
 const userRouter = require('./routes/user');
 const expenseRouter = require('./routes/expense');
+const purchaseRouter = require('./routes/purchase');
 require('./models');
 
 const app = express();
@@ -12,6 +14,7 @@ app.use(express.static('public'));
 
 app.use('/user', userRouter);
 app.use('/expenses', expenseRouter);
+app.use('/purchase', purchaseRouter);
 
 app.get('/expense', (req, res) => {
   res.sendFile(path.join(__dirname, 'view', 'expenseForm.html'));

@@ -1,5 +1,4 @@
 
-
 document.addEventListener('DOMContentLoaded', () => {
     displayExpenses();
 });
@@ -207,3 +206,47 @@ function updateExpense(id, updatedExpenseObj) {
             console.log(err);
         });
 }
+
+
+
+document.addEventListener('DOMContentLoaded', () => {
+  const premiumBtn = document.getElementById('rzp-button1');
+
+  if (premiumBtn) {
+    premiumBtn.addEventListener('click', async () => {
+      const token = localStorage.getItem('token');
+      const cashfree = Cashfree({ mode: 'sandbox' });
+
+      try {
+        const response = await axios.get('http://localhost:3000/purchase/premiummembership', {
+          headers: { Authorization: token }
+        });
+
+        const { paymentSessionId, orderId } = response.data;
+
+        await cashfree.checkout({
+          paymentSessionId: paymentSessionId,
+          redirectTarget: '_modal'
+        });
+
+        try {
+          const verifyRes = await axios.post(
+            'http://localhost:3000/purchase/updatetransactionstatus',
+            { orderId },
+            { headers: { Authorization: token } }
+          );
+
+          if (verifyRes.data.success) {
+            alert('Transaction Successful! You are now a Premium User.');
+          }
+        } catch (verifyErr) {
+          alert('TRANSACTION FAILED');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Could not initiate payment.');
+      }
+    });
+  }
+});
+

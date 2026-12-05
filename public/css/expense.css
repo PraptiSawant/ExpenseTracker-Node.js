@@ -16,10 +16,31 @@ body {
   width: 100%;
   background-color: #26a69a;
   color: #ffffff;
-  padding: 15px 24px;
   font-size: 1.2rem;
   font-weight: 500;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.premium-btn {
+  background-color: #ffb300;
+  color: #263238;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.premium-btn:hover {
+  background-color: #ffa000;
 }
 
 .main-wrapper {
