@@ -1,5 +1,7 @@
+require('dotenv').config();
 const User = require('../models/user');
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 
 const signup = async (req, res) => {
   try {
@@ -30,6 +32,13 @@ const signup = async (req, res) => {
   }
 };
 
+
+function generateToken(id,name)
+{
+  return jwt.sign({id:id,name:name}, process.env.JWT_SECRET);
+
+}
+
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -48,7 +57,9 @@ const login = async (req, res) => {
       return res.status(401).json({ message: 'Incorrect password.' });
     }
 
-    res.status(200).json({message: 'Login successful!',});
+    const token = generateToken(user.id, user.name);
+
+    res.status(200).json({message: 'Login successful!', token : token});
 
   } catch (err) {
     console.error(err);

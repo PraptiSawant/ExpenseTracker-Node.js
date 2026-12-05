@@ -3,7 +3,7 @@ const expense = require('../models/Expenses');
 const addExpense = async (req,res) =>{
     try{
         const { amount, description, category} = req.body;
-        const exp = await expense.create({amount:amount,desc:description,category:category});
+        const exp = await expense.create({amount:amount,desc:description,category:category,userId:req.user.id});
         res.status(201).json({ newExpense : exp });
     }
     catch(err){
@@ -13,7 +13,13 @@ const addExpense = async (req,res) =>{
 
 const getExpenses = async (req,res) =>{
     try{
-        const expList = await expense.findAll();
+        const expList = await expense.findAll({
+            where:{
+                id:req.user.id
+            }
+        });
+
+        console.log(req.user.id);
         res.status(201).json({users: expList});
     }
     catch(err){

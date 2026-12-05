@@ -41,8 +41,10 @@ async function handleLogin(event) {
       messageEl.style.color = 'green';
       messageEl.textContent = response.data.message;
 
+      localStorage.setItem("token", response.data.token);
+
       setTimeout(() => {
-        window.location.href = '../Expense'; 
+        window.location.href = '../expense'; 
       }, 1000);
     }
   } catch (err) {
