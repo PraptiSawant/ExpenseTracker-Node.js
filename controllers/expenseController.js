@@ -1,5 +1,5 @@
 const expense = require('../models/Expenses');
-const User = require('../models/user');
+const geminiService = require('../services/geminiService');
 
 const addExpense = async (req, res) => {
     try {
@@ -97,9 +97,23 @@ const editExpense = async (req, res) => {
     }
 };
 
+
+const suggestCategory = async (req, res) => {
+  try {
+    const { description } = req.body;
+    if (!description) return res.status(400).json({ category: 'Other' });
+
+    const suggestedCategory = await geminiService.categorizeExpense(description);
+    res.status(200).json({ category: suggestedCategory });
+  } catch (err) {
+    res.status(500).json({ message: 'AI suggestion failed' });
+  }
+};
+
 module.exports = {
     addExpense,
     getExpenses,
     deleteExpense,
-    editExpense
+    editExpense,
+    suggestCategory
 }

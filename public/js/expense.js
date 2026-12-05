@@ -300,3 +300,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+const descInput = document.getElementById('desc');
+const categorySelect = document.getElementById('category');
+
+descInput.addEventListener('blur', async () => {
+  const text = descInput.value.trim();
+  if (text.length < 3) return;
+
+  const loadingOption = document.createElement('option');
+  loadingOption.value = 'detecting';
+  loadingOption.textContent = '✨ Auto-detecting...';
+  loadingOption.disabled = true;
+  categorySelect.appendChild(loadingOption);
+  categorySelect.value = 'detecting';
+
+  const token = localStorage.getItem('token');
+  try {
+    const res = await axios.post(
+      'http://localhost:3000/expenses/suggest-category',
+      { description: text },
+      { headers: { Authorization: token } }
+    );
+    
+    loadingOption.remove();
+    if (res.data.category) {
+      categorySelect.value = res.data.category;
+    }
+  } catch (err) {
+    console.error('AI auto-categorize error:', err);
+     loadingOption.remove();
+    categorySelect.selectedIndex = 0; 
+  }
+});
