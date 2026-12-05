@@ -8,6 +8,8 @@ function showPremiumBadge() {
     if (container) {
         container.innerHTML = '<span class="premium-badge">★ Premium User</span><button id="lead-button" class="premium-btn" onclick="showleaderboard()">Show LeaderBoard</button> ';
     }
+
+    document.getElementById('leaderBoard').style.display = 'block';
 }
 
 function showleaderboard()
@@ -241,7 +243,9 @@ function updateExpense(id, updatedExpenseObj) {
                 maximumFractionDigits: 2
             });
             li.dataset.amount = updatedExpenseObj.amount;
-            li.firstChild.textContent = `${formattedAmount} ${updatedExpenseObj.description} ${updatedExpenseObj.category}`;
+            li.querySelector('.expense-amount').textContent = formattedAmount;
+            li.querySelector('.expense-desc').textContent = updatedExpenseObj.description;
+            li.querySelector('.category-badge').textContent = updatedExpenseObj.category;
             sessionStorage.removeItem('editingExpenseId');
             updateTotalExpense();
         }

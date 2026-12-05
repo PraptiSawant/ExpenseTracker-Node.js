@@ -150,11 +150,11 @@ select:focus {
 }
 
 /* Expense List Rows */
-#expense-list {
+#expense-list , #leaders-list{
   list-style: none;
 }
 
-#expense-list li {
+#expense-list li , #leaders-list li{
   display: flex;
   justify-content: space-between;
   align-items: center;
