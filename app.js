@@ -5,6 +5,8 @@ const path = require('path');
 const userRouter = require('./routes/user');
 const expenseRouter = require('./routes/expense');
 const purchaseRouter = require('./routes/purchase');
+const premiumRouter = require('./routes/premium');
+
 require('./models');
 
 const app = express();
@@ -15,6 +17,7 @@ app.use(express.static('public'));
 app.use('/user', userRouter);
 app.use('/expenses', expenseRouter);
 app.use('/purchase', purchaseRouter);
+app.use('/premium', premiumRouter);
 
 app.get('/expense', (req, res) => {
   res.sendFile(path.join(__dirname, 'view', 'expenseForm.html'));
@@ -29,7 +32,7 @@ app.get('/', (req,res) => {
 });
 
 
-db.sync().then(() =>{
+db.sync({alter:true}).then(() =>{
     app.listen(3000, () => {
     console.log('Server is running on http://localhost:3000');
 });

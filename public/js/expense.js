@@ -3,25 +3,57 @@ document.addEventListener('DOMContentLoaded', () => {
     displayExpenses();
 });
 
+function showPremiumBadge() {
+    const container = document.getElementById('premium-container');
+    if (container) {
+        container.innerHTML = '<span class="premium-badge">★ Premium User</span><button id="lead-button" class="premium-btn" onclick="showleaderboard()">Show LeaderBoard</button> ';
+    }
+}
+
+function showleaderboard()
+{
+    const token = localStorage.getItem('token');
+    axios.get('http://localhost:3000/premium/showLeaderBoard', {
+        headers :{
+              'Authorization': token
+        }
+    }).then((response) => {
+         const ul = document.querySelector('#leaders-list');
+
+         const rankList = response.data;
+
+         rankList.forEach((item) => {
+
+            const li = document.createElement('li');
+
+            li.textContent  = `Name: ${item.name} , Total Expense: ${item.total_cost}`;
+
+            ul.append(li);
+         });
+    })
+    .catch((err) => {
+        console.log(err);
+    })
+}
 
 function updateTotalExpense() {
-  const listItems = document.querySelectorAll('ul li');
-  let total = 0;
+    const listItems = document.querySelectorAll('ul li');
+    let total = 0;
 
-  listItems.forEach((li) => {
-    total += Number(li.dataset.amount || 0);
-  });
+    listItems.forEach((li) => {
+        total += Number(li.dataset.amount || 0);
+    });
 
-  const formattedTotal = total.toLocaleString('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 2
-  });
+    const formattedTotal = total.toLocaleString('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        maximumFractionDigits: 2
+    });
 
-  const totalEl = document.getElementById('section-total'); 
-  if (totalEl) {
-    totalEl.textContent = formattedTotal;
-  }
+    const totalEl = document.getElementById('section-total');
+    if (totalEl) {
+        totalEl.textContent = formattedTotal;
+    }
 }
 
 
@@ -57,11 +89,11 @@ function handleSubmitForm(e) {
 
 
 function displayExpense(expense) {
-    const ul = document.querySelector('ul');
+    const ul = document.querySelector('#expense-list');
 
     const li = document.createElement('li');
     li.id = expense.id;
-    li.dataset.amount = expense.amount; 
+    li.dataset.amount = expense.amount;
 
     const formattedAmount = Number(expense.amount).toLocaleString('en-IN', {
         style: 'currency',
@@ -81,7 +113,6 @@ function displayExpense(expense) {
   </div>
 `;
 
-
     const del = li.querySelector('.delete-btn');
 
     del.addEventListener("click", () => {
@@ -100,13 +131,18 @@ function displayExpenses() {
         }
     }).then((res) => {
         const users = res.data.users;
+        const isPremium = res.data.isPremium;
 
-        const ul = document.querySelector('ul');
+        if (isPremium) {
+            showPremiumBadge();
+        }
+
+        const ul = document.querySelector('#expense-list');
 
         users.forEach(element => {
             const li = document.createElement('li');
             li.id = element.id;
-            li.dataset.amount = element.amount; 
+            li.dataset.amount = element.amount;
 
             const formattedAmount = Number(element.amount).toLocaleString('en-IN', {
                 style: 'currency',
@@ -141,6 +177,7 @@ function displayExpenses() {
 
             ul.append(li);
             updateTotalExpense();
+
 
         });
     })
@@ -196,7 +233,7 @@ function updateExpense(id, updatedExpenseObj) {
                 currency: 'INR',
                 maximumFractionDigits: 2
             });
-            li.dataset.amount = updatedExpenseObj.amount; 
+            li.dataset.amount = updatedExpenseObj.amount;
             li.firstChild.textContent = `${formattedAmount} ${updatedExpenseObj.description} ${updatedExpenseObj.category}`;
             sessionStorage.removeItem('editingExpenseId');
             updateTotalExpense();
@@ -210,43 +247,45 @@ function updateExpense(id, updatedExpenseObj) {
 
 
 document.addEventListener('DOMContentLoaded', () => {
-  const premiumBtn = document.getElementById('rzp-button1');
+    const premiumBtn = document.getElementById('rzp-button1');
 
-  if (premiumBtn) {
-    premiumBtn.addEventListener('click', async () => {
-      const token = localStorage.getItem('token');
-      const cashfree = Cashfree({ mode: 'sandbox' });
+    if (premiumBtn) {
+        premiumBtn.addEventListener('click', async () => {
+            const token = localStorage.getItem('token');
+            const cashfree = Cashfree({ mode: 'sandbox' });
 
-      try {
-        const response = await axios.get('http://localhost:3000/purchase/premiummembership', {
-          headers: { Authorization: token }
+            try {
+                const response = await axios.get('http://localhost:3000/purchase/premiummembership', {
+                    headers: { Authorization: token }
+                });
+
+                const { paymentSessionId, orderId } = response.data;
+
+                await cashfree.checkout({
+                    paymentSessionId: paymentSessionId,
+                    redirectTarget: '_modal'
+                });
+
+                try {
+                    const verifyRes = await axios.post(
+                        'http://localhost:3000/purchase/updatetransactionstatus',
+                        { orderId },
+                        { headers: { Authorization: token } }
+                    );
+
+                    if (verifyRes.data.success) {
+                        alert('Transaction Successful! You are now a Premium User.');
+                        showPremiumBadge();
+
+                    }
+                } catch (verifyErr) {
+                    alert('TRANSACTION FAILED');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Could not initiate payment.');
+            }
         });
-
-        const { paymentSessionId, orderId } = response.data;
-
-        await cashfree.checkout({
-          paymentSessionId: paymentSessionId,
-          redirectTarget: '_modal'
-        });
-
-        try {
-          const verifyRes = await axios.post(
-            'http://localhost:3000/purchase/updatetransactionstatus',
-            { orderId },
-            { headers: { Authorization: token } }
-          );
-
-          if (verifyRes.data.success) {
-            alert('Transaction Successful! You are now a Premium User.');
-          }
-        } catch (verifyErr) {
-          alert('TRANSACTION FAILED');
-        }
-      } catch (err) {
-        console.error(err);
-        alert('Could not initiate payment.');
-      }
-    });
-  }
+    }
 });
 
