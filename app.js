@@ -6,6 +6,7 @@ const userRouter = require('./routes/user');
 const expenseRouter = require('./routes/expense');
 const purchaseRouter = require('./routes/purchase');
 const premiumRouter = require('./routes/premium');
+const passwordRouter = require('./routes/password');
 
 require('./models');
 
@@ -18,6 +19,12 @@ app.use('/user', userRouter);
 app.use('/expenses', expenseRouter);
 app.use('/purchase', purchaseRouter);
 app.use('/premium', premiumRouter);
+
+app.use('/password', passwordRouter);
+
+app.get('/forgot-password', (req, res) => {
+  res.sendFile(path.join(__dirname, 'view', 'forgotPassword.html'));
+});
 
 app.get('/expense', (req, res) => {
   res.sendFile(path.join(__dirname, 'view', 'expenseForm.html'));

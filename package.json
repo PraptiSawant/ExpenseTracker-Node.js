@@ -15,6 +15,7 @@
     "nodemon": "^3.1.14"
   },
   "dependencies": {
+    "@getbrevo/brevo": "^6.2.0",
     "@google/genai": "^3.7.0",
     "bcrypt": "^6.0.0",
     "cashfree-pg": "^6.0.6",
