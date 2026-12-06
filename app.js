@@ -22,6 +22,11 @@ app.use('/premium', premiumRouter);
 
 app.use('/password', passwordRouter);
 
+app.get('/report', (req, res) => {
+  res.sendFile(path.join(__dirname, 'view', 'report.html'));
+});
+
+
 app.get('/forgot-password', (req, res) => {
   res.sendFile(path.join(__dirname, 'view', 'forgotPassword.html'));
 });

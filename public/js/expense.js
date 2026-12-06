@@ -6,38 +6,41 @@ document.addEventListener('DOMContentLoaded', () => {
 function showPremiumBadge() {
     const container = document.getElementById('premium-container');
     if (container) {
-        container.innerHTML = '<span class="premium-badge">★ Premium User</span><button id="lead-button" class="premium-btn" onclick="showleaderboard()">Show LeaderBoard</button> ';
+        container.innerHTML = `
+  <span class="premium-badge">★ Premium User</span>
+  <button id="lead-button" class="premium-btn" onclick="showleaderboard()">Show LeaderBoard</button>
+  <button onclick="window.location.href='/report'" class="premium-btn">📊 View Reports</button>
+`;
     }
 
     document.getElementById('leaderBoard').style.display = 'block';
 }
 
-function showleaderboard()
-{
+function showleaderboard() {
     const token = localStorage.getItem('token');
     axios.get('http://localhost:3000/premium/showLeaderBoard', {
-        headers :{
-              'Authorization': token
+        headers: {
+            'Authorization': token
         }
     }).then((response) => {
-         const ul = document.querySelector('#leaders-list');
-         
-         ul.innerHTML = ''; 
+        const ul = document.querySelector('#leaders-list');
 
-         const rankList = response.data;
+        ul.innerHTML = '';
 
-         rankList.forEach((item) => {
+        const rankList = response.data;
+
+        rankList.forEach((item) => {
 
             const li = document.createElement('li');
 
-            li.textContent  = `Name: ${item.name} , Total Expense: ${item.total_cost}`;
+            li.textContent = `Name: ${item.name} , Total Expense: ${item.total_cost}`;
 
             ul.append(li);
-         });
+        });
     })
-    .catch((err) => {
-        console.log(err);
-    })
+        .catch((err) => {
+            console.log(err);
+        })
 }
 
 function updateTotalExpense() {
@@ -84,9 +87,9 @@ function handleSubmitForm(e) {
             console.log("Value Returned:" + res.data.newExpense);
             displayExpense(res.data.newExpense);
         })
-        .catch((err) => {
-            console.log(err);
-        });
+            .catch((err) => {
+                console.log(err);
+            });
     }
     e.target.reset();
 }
@@ -306,31 +309,31 @@ const descInput = document.getElementById('desc');
 const categorySelect = document.getElementById('category');
 
 descInput.addEventListener('blur', async () => {
-  const text = descInput.value.trim();
-  if (text.length < 3) return;
+    const text = descInput.value.trim();
+    if (text.length < 3) return;
 
-  const loadingOption = document.createElement('option');
-  loadingOption.value = 'detecting';
-  loadingOption.textContent = '✨ Auto-detecting...';
-  loadingOption.disabled = true;
-  categorySelect.appendChild(loadingOption);
-  categorySelect.value = 'detecting';
+    const loadingOption = document.createElement('option');
+    loadingOption.value = 'detecting';
+    loadingOption.textContent = '✨ Auto-detecting...';
+    loadingOption.disabled = true;
+    categorySelect.appendChild(loadingOption);
+    categorySelect.value = 'detecting';
 
-  const token = localStorage.getItem('token');
-  try {
-    const res = await axios.post(
-      'http://localhost:3000/expenses/suggest-category',
-      { description: text },
-      { headers: { Authorization: token } }
-    );
-    
-    loadingOption.remove();
-    if (res.data.category) {
-      categorySelect.value = res.data.category;
+    const token = localStorage.getItem('token');
+    try {
+        const res = await axios.post(
+            'http://localhost:3000/expenses/suggest-category',
+            { description: text },
+            { headers: { Authorization: token } }
+        );
+
+        loadingOption.remove();
+        if (res.data.category) {
+            categorySelect.value = res.data.category;
+        }
+    } catch (err) {
+        console.error('AI auto-categorize error:', err);
+        loadingOption.remove();
+        categorySelect.selectedIndex = 0;
     }
-  } catch (err) {
-    console.error('AI auto-categorize error:', err);
-     loadingOption.remove();
-    categorySelect.selectedIndex = 0; 
-  }
 });
