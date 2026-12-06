@@ -9,7 +9,7 @@ function showPremiumBadge() {
         container.innerHTML = `
   <span class="premium-badge">★ Premium User</span>
   <button id="lead-button" class="premium-btn" onclick="showleaderboard()">Show LeaderBoard</button>
-  <button onclick="window.location.href='/report'" class="premium-btn">📊 View Reports</button>
+  <button onclick="window.location.href='/report'" class="premium-btn"> View Reports</button>
 `;
     }
 
@@ -85,7 +85,7 @@ function handleSubmitForm(e) {
 
         axios.post('http://localhost:3000/expenses', expense, { headers: { 'Authorization': token } }).then((res) => {
             console.log("Value Returned:" + res.data.newExpense);
-            displayExpense(res.data.newExpense);
+            displayExpenses(1);
         })
             .catch((err) => {
                 console.log(err);
@@ -95,63 +95,22 @@ function handleSubmitForm(e) {
 }
 
 
-function displayExpense(expense) {
-    const ul = document.querySelector('#expense-list');
-
-    const li = document.createElement('li');
-    li.id = expense.id;
-    li.dataset.amount = expense.amount;
-
-    const formattedAmount = Number(expense.amount).toLocaleString('en-IN', {
-        style: 'currency',
-        currency: 'INR',
-        maximumFractionDigits: 2
-    });
-
-    li.innerHTML = `
-  <div class="expense-info">
-    <span class="expense-amount">${formattedAmount}</span>
-    <span class="expense-desc">${expense.desc}</span>
-    <span class="category-badge">${expense.category}</span>
-  </div>
-  <div class="btn-group">
-    <button class="edit-btn">Edit</button>
-    <button class="delete-btn">Delete</button>
-  </div>
-`;
-
-    const del = li.querySelector('.delete-btn');
-
-    del.addEventListener("click", () => {
-        deleteExpense(li, element);
-    });
-
-
-    const edit = li.querySelector('.edit-btn');
-
-    edit.addEventListener("click", () => {
-        editExpense(element);
-    });
-    ul.append(li);
-    updateTotalExpense();
-}
-
-function displayExpenses() {
+function displayExpenses(page = 1) {
     const token = localStorage.getItem('token');
 
-    axios.get('http://localhost:3000/expenses', {
+    axios.get(`http://localhost:3000/expenses?page=${page}&limit=10`, {
         headers: {
             'Authorization': token
         }
     }).then((res) => {
-        const users = res.data.users;
-        const isPremium = res.data.isPremium;
+        const { users, isPremium, currentPage, hasNextPage, nextPage, hasPreviousPage, previousPage } = res.data;
 
         if (isPremium) {
             showPremiumBadge();
         }
 
         const ul = document.querySelector('#expense-list');
+        ul.innerHTML = '';
 
         users.forEach(element => {
             const li = document.createElement('li');
@@ -164,8 +123,21 @@ function displayExpenses() {
                 maximumFractionDigits: 2
             });
 
+            const formattedDate = element.createdAt
+                ? new Date(element.createdAt).toLocaleDateString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                })
+                : new Date().toLocaleDateString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+
             li.innerHTML = `
   <div class="expense-info">
+    <span class="expense-date">${formattedDate}</span>
     <span class="expense-amount">${formattedAmount}</span>
     <span class="expense-desc">${element.desc}</span>
     <span class="category-badge">${element.category}</span>
@@ -192,7 +164,27 @@ function displayExpenses() {
             ul.append(li);
             updateTotalExpense();
 
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
 
+            if (hasPreviousPage) {
+                const prevBtn = document.createElement('button');
+                prevBtn.textContent = 'Prev';
+                prevBtn.onclick = () => displayExpenses(previousPage);
+                pagination.appendChild(prevBtn);
+            }
+
+            const currBtn = document.createElement('button');
+            currBtn.textContent = currentPage;
+            currBtn.style.fontWeight = 'bold';
+            pagination.appendChild(currBtn);
+
+            if (hasNextPage) {
+                const nextBtn = document.createElement('button');
+                nextBtn.textContent = 'Next';
+                nextBtn.onclick = () => displayExpenses(nextPage);
+                pagination.appendChild(nextBtn);
+            }
         });
     })
         .catch((err) => {

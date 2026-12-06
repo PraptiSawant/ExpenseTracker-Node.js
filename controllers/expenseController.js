@@ -23,13 +23,31 @@ const addExpense = async (req, res) => {
 
 const getExpenses = async (req, res) => {
     try {
-        const expList = await expense.findAll({
-            where: {
-                userId: req.user.id
-            }
+
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 10;
+        const offset = (page - 1) * limit;
+
+        const { count, rows: expList } = await expense.findAndCountAll({
+            where: { userId: req.user.id },
+            offset: offset,
+            limit: limit,
+            order: [['createdAt', 'DESC']]
         });
 
-        res.status(201).json({ users: expList, isPremium: req.user.ispremiumuser });
+        console.log(expList);
+
+        res.status(200).json({
+            users: expList,
+            isPremium: req.user.ispremiumuser,
+            totalExpense: req.user.totalExpense || 0, 
+            currentPage: page,
+            hasNextPage: limit * page < count,
+            nextPage: page + 1,
+            hasPreviousPage: page > 1,
+            previousPage: page - 1,
+        });
+
     }
     catch (err) {
         res.status(500).json({ message: 'Failed to fetch expense', error: err.message });
