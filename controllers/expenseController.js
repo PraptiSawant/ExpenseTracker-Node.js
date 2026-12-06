@@ -1,19 +1,23 @@
 const expense = require('../models/Expenses');
 const geminiService = require('../services/geminiService');
+const sequelize = require('../utils/db-connection');
 
 const addExpense = async (req, res) => {
+    const t = await sequelize.transaction();
     try {
         const { amount, description, category } = req.body;
-        const exp = await expense.create({ amount: amount, desc: description, category: category, userId: req.user.id });
 
+        const exp = await expense.create({ amount: amount, desc: description, category: category, userId: req.user.id }, { transaction: t });
         const totalExpense = Number(req.user.totalExpense || 0) + Number(amount);
 
-        await req.user.update({ totalExpense: totalExpense });
+        await req.user.update({ totalExpense: totalExpense }, { transaction: t });
 
+        await t.commit();
         res.status(201).json({ newExpense: exp });
     }
     catch (err) {
-        res.send(err);
+        await t.rollback();
+        res.status(500).json({ message: 'Failed to add expense', error: err.message });
     }
 };
 
@@ -29,18 +33,22 @@ const getExpenses = async (req, res) => {
         res.status(201).json({ users: expList, isPremium: req.user.ispremiumuser });
     }
     catch (err) {
-        res.send(err);
+        res.status(500).json({ message: 'Failed to fetch expense', error: err.message });
     }
 };
 
 const deleteExpense = async (req, res) => {
+
+    const t = await sequelize.transaction();
+
     try {
 
         const deletedCount = await expense.destroy({
             where: {
                 id: req.params.id,
                 userId: req.user.id
-            }
+            },
+            transaction: t
         });
         if (deletedCount === 0) {
             return res.status(404).json({ message: 'Expense not found' });
@@ -48,16 +56,21 @@ const deleteExpense = async (req, res) => {
 
         const totalExpense = Number(req.user.totalExpense || 0) - Number(amount);
 
-        await req.user.update({ totalExpense: totalExpense });
+        await req.user.update({ totalExpense: totalExpense }, { transaction: t });
 
+        await t.commit();
         res.status(200).json({ message: 'Expense deleted successfully' });
     }
     catch (err) {
-        res.send(err);
+        await t.rollback();
+        res.status(500).json({ message: 'Failed to delete expense', error: err.message });
     }
 };
 
 const editExpense = async (req, res) => {
+
+    const t = await sequelize.transaction();
+
     try {
         const { amount, description, category } = req.body;
 
@@ -80,7 +93,8 @@ const editExpense = async (req, res) => {
                 where: {
                     id: req.params.id,
                     userId: req.user.id
-                }
+                },
+                transaction: t
             });
         if (editCount === 0) {
             return res.status(404).json({ message: 'Expense was not update' });
@@ -88,26 +102,29 @@ const editExpense = async (req, res) => {
 
         const totalExpense = Number(req.user.totalExpense || 0) - Number(oldAmount) + Number(amount);
 
-        await req.user.update({ totalExpense: totalExpense });
+        await req.user.update({ totalExpense: totalExpense }, { transaction: t });
+
+        await t.commit();
 
         res.status(200).json({ message: 'Expense updated successfully' });
     }
     catch (err) {
-        res.send(err);
+        await t.rollback();
+        res.status(500).json({ message: 'Failed to edit expense', error: err.message });
     }
 };
 
 
 const suggestCategory = async (req, res) => {
-  try {
-    const { description } = req.body;
-    if (!description) return res.status(400).json({ category: 'Other' });
+    try {
+        const { description } = req.body;
+        if (!description) return res.status(400).json({ category: 'Other' });
 
-    const suggestedCategory = await geminiService.categorizeExpense(description);
-    res.status(200).json({ category: suggestedCategory });
-  } catch (err) {
-    res.status(500).json({ message: 'AI suggestion failed' });
-  }
+        const suggestedCategory = await geminiService.categorizeExpense(description);
+        res.status(200).json({ category: suggestedCategory });
+    } catch (err) {
+        res.status(500).json({ message: 'AI suggestion failed' });
+    }
 };
 
 module.exports = {

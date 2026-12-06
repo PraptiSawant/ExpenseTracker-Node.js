@@ -21,6 +21,8 @@ function showleaderboard()
         }
     }).then((response) => {
          const ul = document.querySelector('#leaders-list');
+         
+         ul.innerHTML = ''; 
 
          const rankList = response.data;
 
@@ -82,9 +84,9 @@ function handleSubmitForm(e) {
             console.log("Value Returned:" + res.data.newExpense);
             displayExpense(res.data.newExpense);
         })
-            .catch((err) => {
-                console.log(err);
-            });
+        .catch((err) => {
+            console.log(err);
+        });
     }
     e.target.reset();
 }
