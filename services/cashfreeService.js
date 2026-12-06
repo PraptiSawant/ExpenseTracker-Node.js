@@ -21,8 +21,6 @@ exports.createOrder = async (orderId, orderAmount, customerId, customerPhone, cu
     }
   };
 
-  console.log(cashfree);
-
   const response = await cashfree.PGCreateOrder(request);
   return response.data;
 };

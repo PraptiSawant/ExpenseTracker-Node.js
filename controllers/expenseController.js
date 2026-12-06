@@ -29,7 +29,6 @@ const getExpenses = async (req, res) => {
             }
         });
 
-        console.log(req.user.id);
         res.status(201).json({ users: expList, isPremium: req.user.ispremiumuser });
     }
     catch (err) {
