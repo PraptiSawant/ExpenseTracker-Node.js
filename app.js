@@ -2,11 +2,14 @@ require('dotenv').config();
 const express = require('express');
 const db = require('./utils/db-connection');
 const path = require('path');
+const fs = require('fs');
 const userRouter = require('./routes/user');
 const expenseRouter = require('./routes/expense');
 const purchaseRouter = require('./routes/purchase');
 const premiumRouter = require('./routes/premium');
 const passwordRouter = require('./routes/password');
+const morgan = require('morgan');
+
 
 require('./models');
 
@@ -14,6 +17,10 @@ const app = express();
 
 app.use(express.json());
 app.use(express.static('public'));
+
+const accessLogStream = fs.createWriteStream(path.join(__dirname,'access.log'), {flags : 'a'});
+
+app.use(morgan('combined', {stream: accessLogStream}));
 
 app.use('/user', userRouter);
 app.use('/expenses', expenseRouter);
@@ -45,7 +52,7 @@ app.get('/', (req,res) => {
 
 
 db.sync().then(() =>{
-    app.listen(3000, () => {
+    app.listen(process.env.PORT || 3000, () => {
     console.log('Server is running on http://localhost:3000');
 });
 })

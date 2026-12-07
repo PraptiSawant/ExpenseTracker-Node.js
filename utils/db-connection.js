@@ -1,6 +1,6 @@
 const {Sequelize} = require('sequelize');
 
-const connection = new Sequelize('expenseTrackerDB', 'root', 'Mysql25', {
+const connection = new Sequelize(process.env.MYSQL_DATABASE, 'root', process.env.MYSQL_PASSWORD, {
     host : 'localhost',
     dialect: 'mysql' 
 });
