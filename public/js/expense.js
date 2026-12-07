@@ -97,13 +97,14 @@ function handleSubmitForm(e) {
 
 function displayExpenses(page = 1) {
     const token = localStorage.getItem('token');
+    const limit = localStorage.getItem('rowsPerPage');
 
-    axios.get(`http://localhost:3000/expenses?page=${page}&limit=10`, {
+    axios.get(`http://localhost:3000/expenses?page=${page}&limit=${limit}`, {
         headers: {
             'Authorization': token
         }
     }).then((res) => {
-        const { users, isPremium, currentPage, hasNextPage, nextPage, hasPreviousPage, previousPage } = res.data;
+        const { users, isPremium, currentPage, lastPage, hasNextPage, nextPage, hasPreviousPage, previousPage } = res.data;
 
         if (isPremium) {
             showPremiumBadge();
@@ -185,6 +186,12 @@ function displayExpenses(page = 1) {
                 nextBtn.onclick = () => displayExpenses(nextPage);
                 pagination.appendChild(nextBtn);
             }
+
+            const pageInfo = document.getElementById('page-info');
+            if (pageInfo) {
+                pageInfo.textContent = `Page ${currentPage} of ${lastPage}`;
+            }
+
         });
     })
         .catch((err) => {
@@ -205,11 +212,12 @@ function deleteExpense(li, expense) {
             console.log('User deleted:', res.data);
             li.remove();
             updateTotalExpense();
+            displayExpenses();
         }
     })
-        .catch((err) => {
-            console.log(err);
-        });
+    .catch((err) => {
+        console.log(err);
+    });
 }
 
 function editExpense(expense) {
@@ -329,3 +337,15 @@ descInput.addEventListener('blur', async () => {
         categorySelect.selectedIndex = 0;
     }
 });
+
+
+const rowsSelect = document.getElementById('rows-per-page');
+const savedLimit = localStorage.getItem('rowsPerPage') || '5';
+
+if (rowsSelect) {
+    rowsSelect.value = savedLimit;
+    rowsSelect.addEventListener('change', () => {
+        localStorage.setItem('rowsPerPage', rowsSelect.value);
+        displayExpenses(1);
+    });
+}

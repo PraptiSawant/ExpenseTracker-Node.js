@@ -55,7 +55,26 @@
 
             <!-- Expense List Rows -->
             <ul id="expense-list"></ul>
-            <div id="pagination" style="padding: 12px 20px; display: flex; gap: 8px; justify-content: center;"></div>
+            <div class="pagination-bar">
+                <div class="rows-select">
+                    <label for="rows-per-page">Rows per page:</label>
+                    <select id="rows-per-page">
+                        <option value="5" selected>5</option>
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+
+
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <span id="page-info" style="font-size: 0.88rem; color: #546e7a; font-weight: 500;">Page 1 of
+                        1</span>
+                    <div id="pagination"></div>
+                </div>
+            </div>
+
         </section>
 
         <section style='display: none;' id="leaderBoard">
