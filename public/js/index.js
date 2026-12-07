@@ -42,6 +42,9 @@ async function handleLogin(event) {
       messageEl.textContent = response.data.message;
 
       localStorage.setItem("token", response.data.token);
+      
+      localStorage.removeItem('currentPage');
+      localStorage.removeItem('rowsPerPage');
 
       setTimeout(() => {
         window.location.href = '../expense'; 

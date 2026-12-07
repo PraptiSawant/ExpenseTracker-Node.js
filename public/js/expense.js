@@ -1,6 +1,6 @@
 
 document.addEventListener('DOMContentLoaded', () => {
-    displayExpenses();
+    displayExpenses(1);
 });
 
 function showPremiumBadge() {
@@ -84,7 +84,7 @@ function handleSubmitForm(e) {
         const token = localStorage.getItem('token');
 
         axios.post('http://localhost:3000/expenses', expense, { headers: { 'Authorization': token } }).then((res) => {
-            console.log("Value Returned:" + res.data.newExpense);
+            localStorage.setItem('currentPage', 1);
             displayExpenses(1);
         })
             .catch((err) => {
@@ -95,9 +95,11 @@ function handleSubmitForm(e) {
 }
 
 
-function displayExpenses(page = 1) {
+function displayExpenses(page) {
     const token = localStorage.getItem('token');
     const limit = localStorage.getItem('rowsPerPage');
+    const targetPage = page || Number(localStorage.getItem('currentPage')) || 1;
+    localStorage.setItem('currentPage', targetPage);
 
     axios.get(`http://localhost:3000/expenses?page=${page}&limit=${limit}`, {
         headers: {
@@ -153,7 +155,7 @@ function displayExpenses(page = 1) {
             const del = li.querySelector('.delete-btn');
 
             del.addEventListener("click", () => {
-                deleteExpense(element);
+                deleteExpense(li, element);
             });
 
             const edit = li.querySelector('.edit-btn');
@@ -199,9 +201,14 @@ function displayExpenses(page = 1) {
         });
 }
 
-function deleteExpense(expense) {
+function deleteExpense(li, expense) {
 
     const token = localStorage.getItem('token');
+    const delBtn = li.querySelector('.delete-btn');
+    if (delBtn) {
+        delBtn.disabled = true;
+        delBtn.textContent = 'Deleting...';
+    }
 
     axios.delete(`http://localhost:3000/expenses/${expense.id}?amount=${expense.amount}`, {
         headers: {
@@ -209,12 +216,23 @@ function deleteExpense(expense) {
         }
     }).then((res) => {
         if (res.status === 200 || res.status === 204) {
+            li.remove();
+            const listCount = document.querySelectorAll('#expense-list li').length;
+            const targetPage = Number(localStorage.getItem('currentPage'));
+
+            if (listCount === 0 && targetPage > 1) {
+                localStorage.setItem("currentPage", targetPage - 1);
+            }
             displayExpenses();
         }
     })
-    .catch((err) => {
-        console.log(err);
-    });
+        .catch((err) => {
+            if (delBtn) {
+                delBtn.disabled = false;
+                delBtn.textContent = 'Delete';
+            }
+            console.log(err);
+        });
 }
 
 function editExpense(expense) {
@@ -343,6 +361,7 @@ if (rowsSelect) {
     rowsSelect.value = savedLimit;
     rowsSelect.addEventListener('change', () => {
         localStorage.setItem('rowsPerPage', rowsSelect.value);
+        localStorage.setItem('currentPage', 1);
         displayExpenses(1);
     });
 }
