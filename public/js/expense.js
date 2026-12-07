@@ -153,7 +153,7 @@ function displayExpenses(page = 1) {
             const del = li.querySelector('.delete-btn');
 
             del.addEventListener("click", () => {
-                deleteExpense(li, element);
+                deleteExpense(element);
             });
 
             const edit = li.querySelector('.edit-btn');
@@ -199,19 +199,16 @@ function displayExpenses(page = 1) {
         });
 }
 
-function deleteExpense(li, expense) {
+function deleteExpense(expense) {
 
     const token = localStorage.getItem('token');
 
-    axios.delete(`http://localhost:3000/expenses/${expense.id}`, {
+    axios.delete(`http://localhost:3000/expenses/${expense.id}?amount=${expense.amount}`, {
         headers: {
             'Authorization': token
         }
     }).then((res) => {
         if (res.status === 200 || res.status === 204) {
-            console.log('User deleted:', res.data);
-            li.remove();
-            updateTotalExpense();
             displayExpenses();
         }
     })

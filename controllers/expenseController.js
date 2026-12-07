@@ -40,7 +40,7 @@ const getExpenses = async (req, res) => {
         res.status(200).json({
             users: expList,
             isPremium: req.user.ispremiumuser,
-            totalExpense: req.user.totalExpense || 0, 
+            totalExpense: req.user.totalExpense || 0,
             currentPage: page,
             lastPage: Math.ceil(count / limit) || 1,
             hasNextPage: limit * page < count,
@@ -56,34 +56,31 @@ const getExpenses = async (req, res) => {
 };
 
 const deleteExpense = async (req, res) => {
-  const t = await sequelize.transaction();
-  try {
-    const exp = await expense.findOne({
-      where: {
-        id: req.params.id,
-        userId: req.user.id
-      },
-      transaction: t
-    });
+    const t = await sequelize.transaction();   
+    try {
+        const deletedCount = await expense.destroy({
+            where: {
+                id: req.params.id,
+                userId: req.user.id
+            },
+            transaction: t
+        });
 
-    if (!exp) {
-      await t.rollback(); 
-      return res.status(404).json({ message: 'Expense not found' });
+        if (deletedCount === 0) {
+            return res.status(404).json({ message: 'Expense not found' });
+        }
+
+        const totalExpense = Number(req.user.totalExpense || 0) - Number(req.query.amount);
+
+        await req.user.update({ totalExpense: totalExpense }, { transaction: t });
+
+        await t.commit();
+        res.status(200).json({ message: 'Expense deleted successfully' });
+    } catch (err) {
+        await t.rollback();
+        console.error(err);
+        res.status(500).json({ message: 'Failed to delete expense', error: err });
     }
-
-    const totalExpense = Number(req.user.totalExpense || 0) - Number(exp.amount);
-
-    await req.user.update({ totalExpense: totalExpense }, { transaction: t });
-
-    await exp.destroy({ transaction: t });
-
-    await t.commit();
-    res.status(200).json({ message: 'Expense deleted successfully' });
-  } catch (err) {
-    await t.rollback();
-    console.error(err);
-    res.status(500).json({ message: 'Failed to delete expense', error: err });
-  }
 };
 
 const editExpense = async (req, res) => {
