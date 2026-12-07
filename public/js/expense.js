@@ -73,7 +73,8 @@ function handleSubmitForm(e) {
     const expense = {
         amount,
         description,
-        category
+        category,
+        note: e.target.note.value
     };
 
     if (sessionStorage.getItem('editingExpenseId')) {
@@ -142,7 +143,7 @@ function displayExpenses(page) {
   <div class="expense-info">
     <span class="expense-date">${formattedDate}</span>
     <span class="expense-amount">${formattedAmount}</span>
-    <span class="expense-desc">${element.desc}</span>
+    <span class="expense-desc">${element.desc}${element.note ? ` (${element.note})` : ''}</span>
     <span class="category-badge">${element.category}</span>
   </div>
   <div class="btn-group">

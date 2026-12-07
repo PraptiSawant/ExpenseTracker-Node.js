@@ -5,9 +5,9 @@ const sequelize = require('../utils/db-connection');
 const addExpense = async (req, res) => {
     const t = await sequelize.transaction();
     try {
-        const { amount, description, category } = req.body;
+        const { amount, description, category, note } = req.body;
 
-        const exp = await expense.create({ amount: amount, desc: description, category: category, userId: req.user.id }, { transaction: t });
+        const exp = await expense.create({ amount: amount, desc: description, category: category, note : note,  userId: req.user.id }, { transaction: t });
         const totalExpense = Number(req.user.totalExpense || 0) + Number(amount);
 
         await req.user.update({ totalExpense: totalExpense }, { transaction: t });
