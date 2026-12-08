@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const periodSelect = document.getElementById('report-period');
   const dateInput = document.getElementById('report-date');
   const downloadBtn = document.getElementById('download-btn');
+  const pastDownloadBtn = document.getElementById('past-btn');
 
   // Default to today's date
   const today = new Date().toISOString().split('T')[0];
@@ -21,9 +22,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Unlock download button only for Premium Users
     if (isPremium) {
       downloadBtn.disabled = false;
+      pastDownloadBtn.disabled = false;
       document.getElementById('premium-badge-slot').innerHTML =
         '<span class="badge">★ Premium User</span>';
     } else {
+      pastDownloadBtn.disabled = true;
       downloadBtn.disabled = true;
       downloadBtn.textContent = '🔒 Download Expenses (Premium Only)';
     }

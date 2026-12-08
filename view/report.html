@@ -30,9 +30,15 @@
         <input type="date" id="report-date">
       </div>
 
-      <button id="download-btn" class="download-btn" disabled title="Premium Feature Only">
-        ⬇ Download Expenses
-      </button>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <a href="/download-history" class="download-btn" id="past-btn"
+          style="text-decoration: none; display: inline-flex; align-items: center;">
+          Past Downloads
+        </a>
+        <button id="download-btn" class="download-btn" disabled title="Premium Feature Only">
+          ⬇ Download Expenses
+        </button>
+      </div>
     </section>
 
     <section class="report-sheet">
