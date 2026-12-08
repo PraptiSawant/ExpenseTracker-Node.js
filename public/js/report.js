@@ -113,17 +113,25 @@ function formatCurrency(val) {
   });
 }
 
-function downloadReportFile() {
-  const rows = [['Date', 'Description', 'Category', 'Expense']];
-  expenseRecords.forEach((r) => {
-    rows.push([r.date, `"${r.desc}"`, r.category, r.amount]);
-  });
+async function downloadReportFile() {
+  const token = localStorage.getItem('token');
 
-  const csv = 'data:text/csv;charset=utf-8,' + rows.map((e) => e.join(',')).join('\n');
-  const link = document.createElement('a');
-  link.href = encodeURI(csv);
+  try {
+    const response = await axios.get('http://localhost:3000/premium/download', {
+      headers: { Authorization: token }
+    });
+
+    if (response.status === 200) {
+      const link = document.createElement('a');
+      link.href = response.data.fileURL;
   link.download = `Expense_Report_${new Date().toISOString().split('T')[0]}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+  } catch (err) {
+    console.error(err);
+    alert(err.response?.data?.message || 'Failed to download expenses.');
+  }
 }
+
