@@ -1,7 +1,7 @@
 const {Sequelize} = require('sequelize');
 
-const connection = new Sequelize(process.env.MYSQL_DATABASE, 'root', process.env.MYSQL_PASSWORD, {
-    host : 'localhost',
+const connection = new Sequelize(process.env.MYSQL_DATABASE, process.env.MYSQL_USER , process.env.MYSQL_PASSWORD, {
+    host : process.env.RDS_ENDPOINT,
     dialect: 'mysql' 
 });
 
