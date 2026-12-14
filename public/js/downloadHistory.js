@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const countBadge = document.getElementById('total-files-count');
 
     try {
-        const res = await axios.get('http://localhost:3000/premium/download-history', {
+        const res = await axios.get('/premium/download-history', {
             headers: { Authorization: token }
         });
 

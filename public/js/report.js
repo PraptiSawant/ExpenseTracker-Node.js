@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   dateInput.value = today;
 
   try {
-    const res = await axios.get('http://localhost:3000/expenses', {
+    const res = await axios.get('/expenses', {
       headers: { Authorization: token }
     });
 
@@ -120,7 +120,7 @@ async function downloadReportFile() {
   const token = localStorage.getItem('token');
 
   try {
-    const response = await axios.get('http://localhost:3000/premium/download', {
+    const response = await axios.get('/premium/download', {
       headers: { Authorization: token }
     });
 

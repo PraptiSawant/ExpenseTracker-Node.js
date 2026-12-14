@@ -10,7 +10,7 @@ async function handleForgotPassword(event) {
   resetBtn.textContent = 'SENDING...';
 
   try {
-    const response = await axios.post('http://localhost:3000/password/forgotpassword', {
+    const response = await axios.post('/password/forgotpassword', {
       email: email
     });
 
@@ -53,7 +53,7 @@ async function handleResetPassword(event) {
 
   try {
     const response = await axios.post(
-      `http://localhost:3000/password/updatepassword/${resetId}`,
+      `/password/updatepassword/${resetId}`,
       { newPassword }
     );
 

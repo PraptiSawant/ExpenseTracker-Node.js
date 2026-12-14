@@ -35,7 +35,7 @@ async function handleLogin(event) {
   console.log(loginDetails);
 
   try {
-    const response = await axios.post('http://localhost:3000/user/login', loginDetails);
+    const response = await axios.post('/user/login', loginDetails);
 
     if (response.status === 200) {
       messageEl.style.color = 'green';

@@ -17,7 +17,7 @@ exports.createOrder = async (orderId, orderAmount, customerId, customerPhone, cu
       customer_email: customerEmail
     },
     order_meta: {
-      return_url: `http://localhost:3000/expense?order_id=${orderId}`
+      return_url: `${process.env.BASE_URL}/expense?order_id=${orderId}`
     }
   };
 

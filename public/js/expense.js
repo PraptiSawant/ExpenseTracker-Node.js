@@ -18,7 +18,7 @@ function showPremiumBadge() {
 
 function showleaderboard() {
     const token = localStorage.getItem('token');
-    axios.get('http://localhost:3000/premium/showLeaderBoard', {
+    axios.get('/premium/showLeaderBoard', {
         headers: {
             'Authorization': token
         }
@@ -84,7 +84,7 @@ function handleSubmitForm(e) {
 
         const token = localStorage.getItem('token');
 
-        axios.post('http://localhost:3000/expenses', expense, { headers: { 'Authorization': token } }).then((res) => {
+        axios.post('/expenses', expense, { headers: { 'Authorization': token } }).then((res) => {
             localStorage.setItem('currentPage', 1);
             displayExpenses(1);
         })
@@ -102,7 +102,7 @@ function displayExpenses(page) {
     const targetPage = page || Number(localStorage.getItem('currentPage')) || 1;
     localStorage.setItem('currentPage', targetPage);
 
-    axios.get(`http://localhost:3000/expenses?page=${page}&limit=${limit}`, {
+    axios.get(`/expenses?page=${page}&limit=${limit}`, {
         headers: {
             'Authorization': token
         }
@@ -218,7 +218,7 @@ function deleteExpense(li, expense) {
         delBtn.textContent = 'Deleting...';
     }
 
-    axios.delete(`http://localhost:3000/expenses/${expense.id}?amount=${expense.amount}`, {
+    axios.delete(`/expenses/${expense.id}?amount=${expense.amount}`, {
         headers: {
             'Authorization': token
         }
@@ -257,7 +257,7 @@ function editExpense(expense) {
 function updateExpense(id, updatedExpenseObj) {
     const token = localStorage.getItem('token');
 
-    axios.put(`http://localhost:3000/expenses/${id}`, updatedExpenseObj, {
+    axios.put(`/expenses/${id}`, updatedExpenseObj, {
         headers: {
             'Authorization': token
         }
@@ -294,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const cashfree = Cashfree({ mode: 'sandbox' });
 
             try {
-                const response = await axios.get('http://localhost:3000/purchase/premiummembership', {
+                const response = await axios.get('/purchase/premiummembership', {
                     headers: { Authorization: token }
                 });
 
@@ -307,7 +307,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 try {
                     const verifyRes = await axios.post(
-                        'http://localhost:3000/purchase/updatetransactionstatus',
+                        '/purchase/updatetransactionstatus',
                         { orderId },
                         { headers: { Authorization: token } }
                     );
@@ -345,7 +345,7 @@ descInput.addEventListener('blur', async () => {
     const token = localStorage.getItem('token');
     try {
         const res = await axios.post(
-            'http://localhost:3000/expenses/suggest-category',
+            '/expenses/suggest-category',
             { description: text },
             { headers: { Authorization: token } }
         );

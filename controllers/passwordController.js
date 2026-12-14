@@ -26,7 +26,7 @@ const forgotPasswordMail = async (req, res) => {
         const uuid = uuidv4();
         await forgotPassword.create({ id: uuid, isactive: true, userId: user.id });
 
-        const resetUrl = `http://localhost:3000/password/resetpassword/${uuid}`;
+        const resetUrl = `${process.env.BASE_URL}/password/resetpassword/${uuid}`;
 
         await apiInstance.transactionalEmails.sendTransacEmail({
             htmlContent:

@@ -57,7 +57,7 @@ app.get('/', (req,res) => {
 
 db.sync().then(() =>{
     app.listen(process.env.PORT || 3000, () => {
-    console.log('Server is running on http://localhost:3000');
+    console.log('Server is running on ', process.env.BASE_URL);
 });
 })
 .catch((err) => {
