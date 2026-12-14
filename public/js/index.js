@@ -15,7 +15,7 @@ async function handleSignUp(event) {
       window.location.href = '/login';
     }
   } catch (err) {
-    console.error(err);
+    console.log(err);
     alert(err.response?.data?.message || 'Something went wrong during signup.');
   }
 }
