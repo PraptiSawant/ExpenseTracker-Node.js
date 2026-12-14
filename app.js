@@ -53,7 +53,7 @@ app.get('/', (req,res) => {
     res.sendFile(path.join(__dirname, "view", 'signup.html'));
 });
 
-console.log("CI/CD chck");
+console.log("CI/CD chck Test build");
 
 db.sync().then(() =>{
     app.listen(process.env.PORT || 3000, () => {
