@@ -53,8 +53,6 @@ app.get('/', (req,res) => {
     res.sendFile(path.join(__dirname, "view", 'signup.html'));
 });
 
-console.log("CI/CD chck build steps");
-
 db.sync().then(() =>{
     app.listen(process.env.PORT || 3000, () => {
     console.log('Server is running on http://localhost:3000');

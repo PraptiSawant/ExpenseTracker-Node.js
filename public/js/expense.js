@@ -106,7 +106,9 @@ function displayExpenses(page) {
         headers: {
             'Authorization': token
         }
-    }).then((res) => {
+    })
+    .then((res) => {
+
         const { users, isPremium, currentPage, lastPage, hasNextPage, nextPage, hasPreviousPage, previousPage } = res.data;
 
         if (isPremium) {
@@ -198,7 +200,12 @@ function displayExpenses(page) {
         });
     })
         .catch((err) => {
-            console.log(err);
+            if (err.response && err.response.status === 401) {
+                localStorage.removeItem('token');
+                window.location.href = '/error.html';
+                return;
+            }
+            console.error(err);
         });
 }
 
