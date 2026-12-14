@@ -9,12 +9,14 @@ const purchaseRouter = require('./routes/purchase');
 const premiumRouter = require('./routes/premium');
 const passwordRouter = require('./routes/password');
 const morgan = require('morgan');
+const cors = require('cors');
 
 
 require('./models');
 
 const app = express();
 
+app.use(cors());
 app.use(express.json());
 app.use(express.static('public'));
 
